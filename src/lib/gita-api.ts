@@ -1,6 +1,6 @@
 import type { Chapter, Verse } from './types';
 
-const API_BASE_URL = 'https://bhagavadgitaapi.in';
+const API_BASE_URL = 'https://gita-api.vercel.app';
 
 export async function getChapters(): Promise<Chapter[]> {
   try {
