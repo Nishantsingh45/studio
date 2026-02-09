@@ -29,7 +29,7 @@ export interface Verse {
   slok: string;
   transliteration: string;
   // We will primarily use these commentaries for translations and explanations
-  purohit: Commentary; // English translation by Shri Purohit Swami
-  rams: Commentary; // Hindi translation/commentary by Swami Ramsukhdas
-  siva: Commentary; // English commentary by Swami Sivananda
+  purohit?: Commentary; // English translation by Shri Purohit Swami
+  tej?: Commentary; // Hindi translation from Swami Tejomayananda
+  siva?: Commentary; // English commentary by Swami Sivananda
 }

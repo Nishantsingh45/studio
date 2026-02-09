@@ -33,7 +33,7 @@ export default function VerseDisplay({ verse }: VerseDisplayProps) {
           <AccordionItem value="item-2">
             <AccordionTrigger className="font-headline text-lg">Hindi Translation</AccordionTrigger>
             <AccordionContent className="font-body text-base leading-relaxed">
-              {verse.rams?.ht || "Translation not available."}
+              {verse.tej?.ht || "Translation not available."}
             </AccordionContent>
           </AccordionItem>
           <AccordionItem value="item-3">
