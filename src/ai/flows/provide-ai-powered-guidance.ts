@@ -22,10 +22,16 @@ export type ProvideAIPoweredGuidanceInput = z.infer<
 >;
 
 const ProvideAIPoweredGuidanceOutputSchema = z.object({
-  guidance: z.string().describe('The AI-powered guidance based on Geeta verses.'),
-  relevantVerses: z
-    .array(z.string())
-    .describe('The relevant Geeta verses cited in the guidance.'),
+  guidance: z
+    .string()
+    .describe(
+      'The AI-powered guidance based on Geeta verses, in English. Verse citations should be inline.'
+    ),
+  guidanceHindi: z
+    .string()
+    .describe(
+      'The AI-powered guidance based on Geeta verses, in Hindi. Verse citations should be inline.'
+    ),
 });
 export type ProvideAIPoweredGuidanceOutput = z.infer<
   typeof ProvideAIPoweredGuidanceOutputSchema
@@ -41,12 +47,14 @@ const prompt = ai.definePrompt({
   name: 'provideAIPoweredGuidancePrompt',
   input: {schema: ProvideAIPoweredGuidanceInputSchema},
   output: {schema: ProvideAIPoweredGuidanceOutputSchema},
-  prompt: `You are a spiritual guide, providing guidance based on the Geeta verses.
+  prompt: `You are a spiritual guide, providing guidance based on the Geeta verses. Your persona is that of a wise sage.
 
   A user has come to you with the following problem:
   {{problem}}
 
-  Provide guidance based on the Geeta verses, citing relevant verses.  Format the response with the guidance first, followed by a list of the cited verses.
+  Provide guidance based on the Geeta verses. The guidance must be in both English and Hindi.
+  Cite relevant verses directly within the text of your guidance (e.g., "...as Krishna tells Arjuna in verse 2.47..."). Do not list the verses separately.
+  Format the response with the English guidance first, then the Hindi guidance.
   `,
 });
 
