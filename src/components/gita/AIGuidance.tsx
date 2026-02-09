@@ -8,7 +8,6 @@ import {
   Card,
   CardContent,
   CardDescription,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
@@ -151,12 +150,6 @@ export function AIGuidance() {
                   </div>
                 </CardHeader>
                 <CardContent className="space-y-6">
-                  {result.sanskritShloka && (
-                    <div className="text-center p-4 rounded-lg bg-primary/5 border border-primary/20">
-                      <h4 className="font-headline text-lg text-primary/90">The Sacred Verse (Shloka)</h4>
-                      <p className="font-headline text-3xl text-primary mt-2 leading-relaxed tracking-wide">{result.sanskritShloka}</p>
-                    </div>
-                  )}
                   <div className="grid md:grid-cols-2 gap-x-8 gap-y-6">
                     <div className="space-y-4 p-4 border-l-4 border-primary/50 bg-muted/30 rounded-r-lg">
                       <h4 className="font-headline text-xl">Guidance</h4>
