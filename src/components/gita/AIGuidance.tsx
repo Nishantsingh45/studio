@@ -16,8 +16,8 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
-import { getGuidanceAction, getTTSAction } from "@/lib/actions";
-import { Sparkles, Bot, User, Loader2, Mic } from "lucide-react";
+import { getGuidanceAction } from "@/lib/actions";
+import { Sparkles, Bot, User, Loader2 } from "lucide-react";
 import type { ProvideAIPoweredGuidanceOutput } from "@/ai/flows/provide-ai-powered-guidance";
 import { Separator } from "../ui/separator";
 
@@ -33,8 +33,6 @@ export function AIGuidance() {
   const [isLoading, setIsLoading] = useState(false);
   const [submittedProblem, setSubmittedProblem] = useState<string>("");
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
-  const [speakingLang, setSpeakingLang] = useState<'en' | 'hi' | null>(null);
-
 
   const form = useForm<GuidanceFormValues>({
     resolver: zodResolver(guidanceFormSchema),
@@ -46,12 +44,16 @@ export function AIGuidance() {
   async function onSubmit(values: GuidanceFormValues) {
     setIsLoading(true);
     setResult(null);
+    setAudioUrl(null);
     setSubmittedProblem(values.problem);
 
     const actionResult = await getGuidanceAction(values.problem);
 
     if (actionResult.success && actionResult.data) {
       setResult(actionResult.data);
+      if (actionResult.data.audioDataUri) {
+        setAudioUrl(actionResult.data.audioDataUri);
+      }
     } else {
       toast({
         variant: "destructive",
@@ -61,26 +63,6 @@ export function AIGuidance() {
     }
     setIsLoading(false);
   }
-
-  async function handleSpeak(text: string, lang: 'en' | 'hi') {
-    if (speakingLang) return;
-    setSpeakingLang(lang);
-    setAudioUrl(null);
-
-    const ttsResult = await getTTSAction(text);
-
-    if (ttsResult.success && ttsResult.data) {
-      setAudioUrl(ttsResult.data);
-    } else {
-      toast({
-        variant: "destructive",
-        title: "Audio Error",
-        description: ttsResult.error || "Could not generate audio. Please try again.",
-      });
-      setSpeakingLang(null);
-    }
-  }
-
 
   return (
     <div className="max-w-4xl mx-auto">
@@ -168,23 +150,23 @@ export function AIGuidance() {
                     <CardTitle className="font-headline text-2xl">A Message from the Guide</CardTitle>
                   </div>
                 </CardHeader>
-                <CardContent className="grid md:grid-cols-2 gap-x-8 gap-y-6">
-                  <div className="space-y-4 p-4 border-l-4 border-primary/50 bg-muted/30 rounded-r-lg">
-                    <h4 className="font-headline text-xl">Guidance</h4>
-                    <p className="whitespace-pre-wrap font-body text-base leading-relaxed">{result.guidance}</p>
-                    <Button onClick={() => handleSpeak(result.guidance, 'en')} disabled={!!speakingLang} variant="outline" size="sm">
-                       {speakingLang === 'en' ? <Loader2 className="animate-spin" /> : <Mic />}
-                       Speak
-                    </Button>
-                  </div>
+                <CardContent className="space-y-6">
+                  {result.sanskritShloka && (
+                    <div className="text-center p-4 rounded-lg bg-primary/5 border border-primary/20">
+                      <h4 className="font-headline text-lg text-primary/90">The Sacred Verse (Shloka)</h4>
+                      <p className="font-headline text-3xl text-primary mt-2 leading-relaxed tracking-wide">{result.sanskritShloka}</p>
+                    </div>
+                  )}
+                  <div className="grid md:grid-cols-2 gap-x-8 gap-y-6">
+                    <div className="space-y-4 p-4 border-l-4 border-primary/50 bg-muted/30 rounded-r-lg">
+                      <h4 className="font-headline text-xl">Guidance</h4>
+                      <p className="whitespace-pre-wrap font-body text-base leading-relaxed">{result.guidance}</p>
+                    </div>
 
-                   <div className="space-y-4 p-4 border-l-4 border-primary/50 bg-muted/30 rounded-r-lg">
-                    <h4 className="font-headline text-xl">मार्गदर्शन (Hindi)</h4>
-                    <p className="whitespace-pre-wrap font-body text-base leading-relaxed">{result.guidanceHindi}</p>
-                     <Button onClick={() => handleSpeak(result.guidanceHindi, 'hi')} disabled={!!speakingLang} variant="outline" size="sm">
-                       {speakingLang === 'hi' ? <Loader2 className="animate-spin" /> : <Mic />}
-                       बोलें
-                    </Button>
+                    <div className="space-y-4 p-4 border-l-4 border-primary/50 bg-muted/30 rounded-r-lg">
+                      <h4 className="font-headline text-xl">मार्गदर्शन (Hindi)</h4>
+                      <p className="whitespace-pre-wrap font-body text-base leading-relaxed">{result.guidanceHindi}</p>
+                    </div>
                   </div>
                 </CardContent>
             </div>
@@ -193,7 +175,7 @@ export function AIGuidance() {
       )}
 
       {audioUrl && (
-        <audio src={audioUrl} autoPlay onEnded={() => { setAudioUrl(null); setSpeakingLang(null); }} />
+        <audio src={audioUrl} autoPlay onEnded={() => setAudioUrl(null)} />
       )}
     </div>
   );
